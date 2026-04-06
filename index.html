@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0A0A0A">
+<title>Find Your Tribe — Anti-Fragile Futures</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300;1,9..40,400&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --obsidian: #0A0A0A;
+  --smoke: #1A1A1A;
+  --graphite: #2A2A2A;
+  --pewter: #888888;
+  --bone: #F0EBE3;
+  --cream: #FAF7F2;
+  --white: #FFFFFF;
+  --ember: #E8442A;
+  --ember-glow: #FF6B4A;
+  --saffron: #F5A623;
+  --electric-teal: #00D4AA;
+  --indigo-night: #2D1B69;
+  --deep-plum: #4A1942;
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Station colors */
+  --station-red: #E8442A;
+  --station-yellow: #F5C623;
+  --station-blue: #2D7AE8;
+  --station-green: #2ECC40;
+  --station-purple: #9B30FF;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-body);
+  background: var(--obsidian);
+  color: var(--cream);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ===== SCREENS ===== */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+  z-index: 1;
+}
+.screen.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 0 !important;
+}
+
+/* ===== START SCREEN ===== */
+#start-screen {
+  background: var(--obsidian);
+  z-index: 5;
+}
+#start-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(232,68,42,0.12) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(45,27,105,0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at 60% 80%, rgba(0,212,170,0.08) 0%, transparent 50%);
+  animation: drift 20s ease-in-out infinite;
+}
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  33% { transform: translate(30px, -20px) rotate(1deg); }
+  66% { transform: translate(-20px, 15px) rotate(-1deg); }
+}
+.start-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 40px;
+}
+.start-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--electric-teal);
+  margin-bottom: 24px;
+}
+.start-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(36px, 8vw, 56px);
+  line-height: 1.1;
+  color: var(--cream);
+  margin-bottom: 16px;
+}
+.start-subtitle {
+  font-family: var(--font-body);
+  font-weight: 300;
+  font-size: 16px;
+  color: var(--pewter);
+  margin-bottom: 48px;
+  max-width: 300px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.start-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--ember);
+  color: var(--cream);
+  border: none;
+  padding: 16px 40px;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+}
+.start-btn:active { transform: scale(0.96); background: var(--ember-glow); }
+.start-btn svg { width: 20px; height: 20px; }
+
+/* ===== SCANNER SCREEN ===== */
+#scanner-screen {
+  background: #000;
+}
+#video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#canvas-process {
+  display: none;
+}
+.scanner-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+.scanner-header {
+  padding: 20px;
+  padding-top: max(20px, env(safe-area-inset-top));
+  text-align: center;
+  width: 100%;
+  background: linear-gradient(180deg, rgba(10,10,10,0.7) 0%, transparent 100%);
+}
+.scanner-header-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--electric-teal);
+}
+.scan-zone {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+.scan-frame {
+  width: 240px;
+  height: 240px;
+  border: 2px dashed rgba(0, 212, 170, 0.5);
+  border-radius: 24px;
+  position: relative;
+  animation: scan-pulse 2s ease-in-out infinite;
+}
+@keyframes scan-pulse {
+  0%, 100% { border-color: rgba(0, 212, 170, 0.3); }
+  50% { border-color: rgba(0, 212, 170, 0.7); }
+}
+.scan-frame.detected {
+  border-color: var(--electric-teal);
+  border-style: solid;
+  animation: none;
+  box-shadow: 0 0 30px rgba(0, 212, 170, 0.3);
+}
+
+.scanner-footer {
+  padding: 24px 20px;
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+  text-align: center;
+  width: 100%;
+  background: linear-gradient(0deg, rgba(10,10,10,0.8) 0%, transparent 100%);
+}
+.indicator-dots {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+.indicator-dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--pewter);
+  background: transparent;
+  transition: all 0.3s ease;
+  position: relative;
+}
+.indicator-dot.filled {
+  border-color: transparent;
+  transform: scale(1.1);
+  box-shadow: 0 0 12px rgba(255,255,255,0.2);
+}
+.indicator-dot .dot-check {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.indicator-dot.filled .dot-check {
+  opacity: 1;
+}
+.scanner-instruction {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--pewter);
+  animation: pulse-text 2s ease-in-out infinite;
+}
+@keyframes pulse-text {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+.scanner-instruction.guidance {
+  color: var(--saffron);
+  animation: none;
+}
+.manual-link {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--pewter);
+  margin-top: 12px;
+  pointer-events: all;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: none;
+}
+.manual-link:active { color: var(--cream); }
+
+/* ===== PROCESSING SCREEN ===== */
+#processing-screen {
+  background: var(--obsidian);
+}
+.processing-dots {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 32px;
+}
+.processing-dot {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  animation: proc-bounce 1.2s ease-in-out infinite;
+}
+.processing-dot:nth-child(2) { animation-delay: 0.15s; }
+.processing-dot:nth-child(3) { animation-delay: 0.3s; }
+@keyframes proc-bounce {
+  0%, 100% { transform: scale(1) translateY(0); }
+  50% { transform: scale(1.15) translateY(-12px); }
+}
+.processing-text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--pewter);
+}
+
+/* ===== REVEAL SCREEN ===== */
+#reveal-screen {
+  background: var(--obsidian);
+  overflow: hidden;
+}
+.reveal-bg {
+  position: absolute;
+  inset: 0;
+  opacity: 0.15;
+  z-index: 0;
+}
+.reveal-content {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 40px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: reveal-in 0.6s ease-out;
+}
+@keyframes reveal-in {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.tribe-icon {
+  width: 120px;
+  height: 120px;
+  margin-bottom: 24px;
+}
+.tribe-icon svg {
+  width: 100%;
+  height: 100%;
+}
+.tribe-name {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(32px, 7vw, 52px);
+  line-height: 1.1;
+  margin-bottom: 12px;
+}
+.tribe-identity {
+  font-family: var(--font-body);
+  font-weight: 300;
+  font-size: 16px;
+  color: var(--pewter);
+  margin-bottom: 32px;
+}
+.tribe-colors {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 40px;
+}
+.tribe-color-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.15);
+}
+.reset-btn {
+  background: transparent;
+  color: var(--cream);
+  border: 1.5px solid var(--pewter);
+  padding: 14px 36px;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 15px;
+  cursor: pointer;
+  pointer-events: all;
+  transition: all 0.2s;
+}
+.reset-btn:active { background: var(--graphite); }
+.auto-reset-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--electric-teal);
+  animation: shrink-bar 8s linear forwards;
+}
+@keyframes shrink-bar {
+  from { width: 100%; }
+  to { width: 0%; }
+}
+
+/* ===== MANUAL SCREEN ===== */
+#manual-screen {
+  background: var(--obsidian);
+  padding: 40px 24px;
+}
+.manual-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+.manual-subtitle {
+  font-family: var(--font-body);
+  font-weight: 300;
+  font-size: 14px;
+  color: var(--pewter);
+  margin-bottom: 40px;
+}
+.color-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: center;
+  margin-bottom: 40px;
+}
+.color-option {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.color-option:active { transform: scale(0.95); }
+.color-option.selected {
+  border-color: var(--cream);
+  transform: scale(1.1);
+  box-shadow: 0 0 20px rgba(255,255,255,0.2);
+}
+.color-option .check-icon {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.color-option.selected .check-icon {
+  opacity: 1;
+}
+.color-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--pewter);
+  margin-top: 8px;
+  text-align: center;
+}
+.color-option-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.manual-reveal-btn {
+  background: var(--ember);
+  color: var(--cream);
+  border: none;
+  padding: 16px 40px;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.3s;
+  opacity: 0.3;
+}
+.manual-reveal-btn.active {
+  opacity: 1;
+}
+.manual-reveal-btn:active { transform: scale(0.96); }
+.manual-back-link {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--pewter);
+  margin-top: 20px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: none;
+}
+
+/* ===== ADMIN SCREEN ===== */
+#admin-screen {
+  background: var(--obsidian);
+  padding: 40px 24px;
+  overflow-y: auto;
+  justify-content: flex-start;
+  padding-top: max(40px, env(safe-area-inset-top));
+}
+.admin-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  margin-bottom: 8px;
+  width: 100%;
+  text-align: center;
+}
+.admin-subtitle {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--pewter);
+  margin-bottom: 24px;
+  text-align: center;
+}
+.admin-table {
+  width: 100%;
+  max-width: 500px;
+  border-collapse: collapse;
+  margin-bottom: 24px;
+}
+.admin-table th {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--pewter);
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--graphite);
+}
+.admin-table td {
+  font-family: var(--font-body);
+  font-size: 14px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--graphite);
+}
+.admin-table .count-cell {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 18px;
+  text-align: right;
+}
+.admin-bar {
+  height: 6px;
+  background: var(--graphite);
+  border-radius: 3px;
+  overflow: hidden;
+  min-width: 60px;
+}
+.admin-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s;
+}
+.admin-total {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--pewter);
+  margin-bottom: 24px;
+  text-align: center;
+}
+.admin-actions {
+  display: flex;
+  gap: 12px;
+}
+.admin-btn {
+  background: var(--graphite);
+  color: var(--cream);
+  border: none;
+  padding: 10px 24px;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  cursor: pointer;
+}
+.admin-btn.danger { background: var(--ember); }
+.admin-btn:active { opacity: 0.8; }
+
+/* ===== ERROR SCREEN ===== */
+#error-screen {
+  background: var(--obsidian);
+  padding: 40px;
+}
+.error-icon {
+  font-size: 48px;
+  margin-bottom: 24px;
+  opacity: 0.5;
+}
+.error-text {
+  font-family: var(--font-body);
+  font-size: 16px;
+  color: var(--pewter);
+  text-align: center;
+  margin-bottom: 32px;
+  max-width: 300px;
+}
+.error-btn {
+  background: var(--ember);
+  color: var(--cream);
+  border: none;
+  padding: 14px 36px;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<!-- ===== START SCREEN ===== -->
+<div id="start-screen" class="screen">
+  <div class="start-content">
+    <div class="start-label">Anti-Fragile Futures</div>
+    <h1 class="start-title">Find Your Tribe</h1>
+    <p class="start-subtitle">Hold your badge up to the scanner and discover where you belong.</p>
+    <button class="start-btn" id="btn-start">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="2" width="20" height="20" rx="3"/><line x1="7" y1="2" x2="7" y2="6"/><line x1="17" y1="2" x2="17" y2="6"/><line x1="2" y1="7" x2="6" y2="7"/><line x1="2" y1="17" x2="6" y2="17"/><line x1="18" y1="7" x2="22" y2="7"/><line x1="18" y1="17" x2="22" y2="17"/><line x1="7" y1="18" x2="7" y2="22"/><line x1="17" y1="18" x2="17" y2="22"/></svg>
+      Start Scanning
+    </button>
+  </div>
+</div>
+
+<!-- ===== SCANNER SCREEN ===== -->
+<div id="scanner-screen" class="screen hidden">
+  <video id="video" autoplay playsinline></video>
+  <canvas id="canvas-process"></canvas>
+  <div class="scanner-overlay">
+    <div class="scanner-header">
+      <div class="scanner-header-label">Find Your Tribe</div>
+    </div>
+    <div class="scan-zone">
+      <div class="scan-frame" id="scan-frame"></div>
+    </div>
+    <div class="scanner-footer">
+      <div class="indicator-dots" id="indicator-dots">
+        <div class="indicator-dot" id="dot-0">
+          <span class="dot-check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+        </div>
+        <div class="indicator-dot" id="dot-1">
+          <span class="dot-check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+        </div>
+        <div class="indicator-dot" id="dot-2">
+          <span class="dot-check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+        </div>
+      </div>
+      <div class="scanner-instruction" id="scanner-instruction">Hold your badge in view</div>
+      <button class="manual-link" id="btn-manual">Enter colors manually</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PROCESSING SCREEN ===== -->
+<div id="processing-screen" class="screen hidden">
+  <div class="processing-dots" id="processing-dots">
+    <div class="processing-dot"></div>
+    <div class="processing-dot"></div>
+    <div class="processing-dot"></div>
+  </div>
+  <div class="processing-text">Analyzing your signal...</div>
+</div>
+
+<!-- ===== REVEAL SCREEN ===== -->
+<div id="reveal-screen" class="screen hidden">
+  <canvas class="reveal-bg" id="reveal-bg"></canvas>
+  <div class="reveal-content">
+    <div class="tribe-icon" id="tribe-icon"></div>
+    <h2 class="tribe-name" id="tribe-name"></h2>
+    <p class="tribe-identity" id="tribe-identity"></p>
+    <div class="tribe-colors" id="tribe-colors"></div>
+    <button class="reset-btn" id="btn-reset">Next Person</button>
+  </div>
+  <div class="auto-reset-bar" id="auto-reset-bar"></div>
+</div>
+
+<!-- ===== MANUAL SCREEN ===== -->
+<div id="manual-screen" class="screen hidden">
+  <h2 class="manual-title">Choose Your 3 Colors</h2>
+  <p class="manual-subtitle">Tap the 3 station colors from your badge</p>
+  <div class="color-grid" id="color-grid">
+    <div class="color-option-wrap">
+      <div class="color-option" data-color="red" style="background:#E8442A" onclick="toggleManualColor('red')">
+        <span class="check-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+      </div>
+      <span class="color-label">Red</span>
+    </div>
+    <div class="color-option-wrap">
+      <div class="color-option" data-color="yellow" style="background:#F5C623" onclick="toggleManualColor('yellow')">
+        <span class="check-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+      </div>
+      <span class="color-label">Yellow</span>
+    </div>
+    <div class="color-option-wrap">
+      <div class="color-option" data-color="blue" style="background:#2D7AE8" onclick="toggleManualColor('blue')">
+        <span class="check-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+      </div>
+      <span class="color-label">Blue</span>
+    </div>
+    <div class="color-option-wrap">
+      <div class="color-option" data-color="green" style="background:#2ECC40" onclick="toggleManualColor('green')">
+        <span class="check-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+      </div>
+      <span class="color-label">Green</span>
+    </div>
+    <div class="color-option-wrap">
+      <div class="color-option" data-color="purple" style="background:#9B30FF" onclick="toggleManualColor('purple')">
+        <span class="check-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+      </div>
+      <span class="color-label">Purple</span>
+    </div>
+  </div>
+  <button class="manual-reveal-btn" id="btn-manual-reveal" onclick="handleManualReveal()">Select 3 colors</button>
+  <button class="manual-back-link" id="btn-manual-back">Back to scanner</button>
+</div>
+
+<!-- ===== ADMIN SCREEN ===== -->
+<div id="admin-screen" class="screen hidden">
+  <h2 class="admin-title">Tribe Analytics</h2>
+  <p class="admin-subtitle">Distribution Dashboard</p>
+  <table class="admin-table" id="admin-table"></table>
+  <p class="admin-total" id="admin-total"></p>
+  <div class="admin-actions">
+    <button class="admin-btn" id="btn-admin-close">Close</button>
+    <button class="admin-btn danger" id="btn-admin-reset">Reset Counts</button>
+  </div>
+</div>
+
+<!-- ===== ERROR SCREEN ===== -->
+<div id="error-screen" class="screen hidden">
+  <div class="error-icon">&#128247;</div>
+  <p class="error-text" id="error-text">Camera access is required to scan your badge colors.</p>
+  <button class="error-btn" id="btn-error-manual">Enter Colors Manually</button>
+</div>
+
+<script>
+// =============================================
+// CONFIGURATION
+// =============================================
+function dbg(msg) {} // no-op, was used for debugging
+const COLORS = {
+  red:    { name: 'red',    hex: '#E8442A', label: 'Red',    hue: [345, 380], sat: [30, 100], lit: [20, 70] },
+  yellow: { name: 'yellow', hex: '#F5C623', label: 'Yellow', hue: [35, 65],   sat: [40, 100], lit: [40, 85] },
+  blue:   { name: 'blue',   hex: '#2D7AE8', label: 'Blue',   hue: [200, 255], sat: [30, 100], lit: [25, 70] },
+  green:  { name: 'green',  hex: '#2ECC40', label: 'Green',  hue: [85, 165],  sat: [25, 100], lit: [20, 75] },
+  purple: { name: 'purple', hex: '#9B30FF', label: 'Purple', hue: [260, 330], sat: [30, 100], lit: [15, 70] },
+};
+
+const TRIBE_MAP = {
+  'blue,red,yellow':    { name: 'The Builders',       identity: 'Act, imagine, architect',                    colors: ['red','yellow','blue'] },
+  'green,red,yellow':   { name: 'The Catalysts',      identity: 'Decisive + creative + people-first',         colors: ['red','yellow','green'] },
+  'purple,red,yellow':  { name: 'The Provocateurs',   identity: 'Bold action + wild ideas + tough questions',  colors: ['red','yellow','purple'] },
+  'blue,green,red':     { name: 'The Steady Hands',   identity: 'Decide, structure, connect',                  colors: ['red','blue','green'] },
+  'blue,purple,red':    { name: 'The Surgeons',       identity: 'Precise, structural, analytical',             colors: ['red','blue','purple'] },
+  'green,purple,red':   { name: 'The Truth-Tellers',  identity: 'Honesty, courage, people',                    colors: ['red','green','purple'] },
+  'blue,green,yellow':  { name: 'The Cultivators',    identity: 'Imagine, build, nurture',                     colors: ['yellow','blue','green'] },
+  'blue,purple,yellow': { name: 'The Cartographers',  identity: 'Vision + systems + inquiry',                  colors: ['yellow','blue','purple'] },
+  'green,purple,yellow':{ name: 'The Philosophers',   identity: 'Imaginative, human-centered, questioning',    colors: ['yellow','green','purple'] },
+  'blue,green,purple':  { name: 'The Listeners',      identity: 'Structure + empathy + inquiry',               colors: ['blue','green','purple'] },
+};
+
+// Placeholder geometric icons per tribe
+const TRIBE_ICONS = {
+  'The Builders':      (c) => `<svg viewBox="0 0 120 120"><polygon points="60,10 110,40 110,90 60,110 10,90 10,40" fill="none" stroke="${c[0]}" stroke-width="3"/><polygon points="60,25 95,45 95,85 60,100 25,85 25,45" fill="none" stroke="${c[1]}" stroke-width="2"/><polygon points="60,40 80,52 80,78 60,88 40,78 40,52" fill="${c[2]}" opacity="0.3"/><circle cx="60" cy="60" r="8" fill="${c[0]}"/></svg>`,
+  'The Catalysts':     (c) => `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="45" fill="none" stroke="${c[0]}" stroke-width="3"/><path d="M60 15 L75 50 L110 55 L85 80 L90 115 L60 98 L30 115 L35 80 L10 55 L45 50Z" fill="${c[1]}" opacity="0.2"/><circle cx="60" cy="60" r="15" fill="${c[2]}" opacity="0.5"/></svg>`,
+  'The Provocateurs':  (c) => `<svg viewBox="0 0 120 120"><polygon points="60,5 75,45 115,45 82,70 95,110 60,85 25,110 38,70 5,45 45,45" fill="none" stroke="${c[0]}" stroke-width="3"/><polygon points="60,25 70,50 95,50 75,65 82,90 60,75 38,90 45,65 25,50 50,50" fill="${c[1]}" opacity="0.3"/><circle cx="60" cy="55" r="10" fill="${c[2]}"/></svg>`,
+  'The Steady Hands':  (c) => `<svg viewBox="0 0 120 120"><rect x="20" y="20" width="80" height="80" rx="8" fill="none" stroke="${c[0]}" stroke-width="3"/><rect x="35" y="35" width="50" height="50" rx="4" fill="${c[1]}" opacity="0.2"/><line x1="60" y1="20" x2="60" y2="100" stroke="${c[2]}" stroke-width="2" opacity="0.5"/><line x1="20" y1="60" x2="100" y2="60" stroke="${c[2]}" stroke-width="2" opacity="0.5"/><circle cx="60" cy="60" r="8" fill="${c[0]}"/></svg>`,
+  'The Surgeons':      (c) => `<svg viewBox="0 0 120 120"><polygon points="60,10 110,60 60,110 10,60" fill="none" stroke="${c[0]}" stroke-width="3"/><polygon points="60,30 90,60 60,90 30,60" fill="${c[1]}" opacity="0.2"/><line x1="60" y1="10" x2="60" y2="110" stroke="${c[2]}" stroke-width="1.5" opacity="0.4"/><line x1="10" y1="60" x2="110" y2="60" stroke="${c[2]}" stroke-width="1.5" opacity="0.4"/><circle cx="60" cy="60" r="6" fill="${c[0]}"/></svg>`,
+  'The Truth-Tellers': (c) => `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="none" stroke="${c[0]}" stroke-width="3"/><circle cx="60" cy="60" r="30" fill="none" stroke="${c[1]}" stroke-width="2"/><circle cx="60" cy="60" r="14" fill="${c[2]}" opacity="0.4"/><line x1="60" y1="12" x2="60" y2="108" stroke="${c[0]}" stroke-width="1" opacity="0.3"/><circle cx="60" cy="60" r="5" fill="${c[0]}"/></svg>`,
+  'The Cultivators':   (c) => `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="60" rx="50" ry="35" fill="none" stroke="${c[0]}" stroke-width="2.5" transform="rotate(-30 60 60)"/><ellipse cx="60" cy="60" rx="50" ry="35" fill="none" stroke="${c[1]}" stroke-width="2" transform="rotate(30 60 60)" opacity="0.6"/><ellipse cx="60" cy="60" rx="50" ry="35" fill="none" stroke="${c[2]}" stroke-width="1.5" transform="rotate(90 60 60)" opacity="0.4"/><circle cx="60" cy="60" r="8" fill="${c[0]}"/></svg>`,
+  'The Cartographers': (c) => `<svg viewBox="0 0 120 120"><polygon points="60,8 95,35 95,85 60,112 25,85 25,35" fill="none" stroke="${c[0]}" stroke-width="3"/><line x1="60" y1="8" x2="60" y2="112" stroke="${c[1]}" stroke-width="1.5" opacity="0.4"/><line x1="25" y1="35" x2="95" y2="85" stroke="${c[1]}" stroke-width="1.5" opacity="0.4"/><line x1="95" y1="35" x2="25" y2="85" stroke="${c[1]}" stroke-width="1.5" opacity="0.4"/><circle cx="60" cy="60" r="12" fill="${c[2]}" opacity="0.3"/><circle cx="60" cy="60" r="5" fill="${c[0]}"/></svg>`,
+  'The Philosophers':  (c) => `<svg viewBox="0 0 120 120"><path d="M60 15 Q100 15 100 60 Q100 105 60 105 Q20 105 20 60 Q20 15 60 15" fill="none" stroke="${c[0]}" stroke-width="3"/><path d="M60 15 Q60 60 100 60" fill="none" stroke="${c[1]}" stroke-width="2" opacity="0.5"/><path d="M60 105 Q60 60 20 60" fill="none" stroke="${c[2]}" stroke-width="2" opacity="0.5"/><circle cx="60" cy="60" r="10" fill="${c[0]}" opacity="0.3"/><circle cx="60" cy="60" r="4" fill="${c[0]}"/></svg>`,
+  'The Listeners':     (c) => `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="20" fill="none" stroke="${c[0]}" stroke-width="3"/><circle cx="60" cy="60" r="32" fill="none" stroke="${c[1]}" stroke-width="2" opacity="0.6"/><circle cx="60" cy="60" r="44" fill="none" stroke="${c[2]}" stroke-width="1.5" opacity="0.4"/><circle cx="60" cy="60" r="55" fill="none" stroke="${c[0]}" stroke-width="1" opacity="0.2"/><circle cx="60" cy="60" r="6" fill="${c[0]}"/></svg>`,
+};
+
+// =============================================
+// STATE
+// =============================================
+let videoStream = null;
+let detecting = false;
+let detectedColors = [];
+let consensusBuffer = [];
+let consensusCount = 0;
+const CONSENSUS_THRESHOLD = 6;
+let autoResetTimer = null;
+let animFrameId = null;
+
+// =============================================
+// SCREEN MANAGEMENT
+// =============================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+// =============================================
+// CAMERA
+// =============================================
+async function startCamera() {
+  try {
+    videoStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
+    });
+    const video = document.getElementById('video');
+    video.srcObject = videoStream;
+    await video.play();
+    showScreen('scanner-screen');
+    resetDetection();
+    startDetection();
+  } catch (e) {
+    console.error('Camera error:', e);
+    document.getElementById('error-text').textContent =
+      e.name === 'NotAllowedError'
+        ? 'Camera access was denied. Please enable camera permissions and try again, or enter your colors manually.'
+        : 'Could not access the camera. Please try again or enter your colors manually.';
+    showScreen('error-screen');
+  }
+}
+
+function stopCamera() {
+  detecting = false;
+  if (animFrameId) cancelAnimationFrame(animFrameId);
+  if (videoStream) {
+    videoStream.getTracks().forEach(t => t.stop());
+    videoStream = null;
+  }
+}
+
+// =============================================
+// COLOR DETECTION
+// =============================================
+function rgbToHsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  let h, s, l = (max + min) / 2;
+  if (max === min) { h = s = 0; }
+  else {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+      case g: h = ((b - r) / d + 2) / 6; break;
+      case b: h = ((r - g) / d + 4) / 6; break;
+    }
+  }
+  return [h * 360, s * 100, l * 100];
+}
+
+function classifyPixel(r, g, b) {
+  const [h, s, l] = rgbToHsl(r, g, b);
+  if (s < 20 || l < 12 || l > 88) return null;
+  // Normalize hue for red wrap-around
+  const hNorm = h > 345 ? h - 360 : h;
+  for (const [name, c] of Object.entries(COLORS)) {
+    const [hMin, hMax] = c.hue;
+    const [sMin, sMax] = c.sat;
+    const [lMin, lMax] = c.lit;
+    const hCheck = name === 'red' ? (hNorm >= -15 && hNorm <= 20) : (h >= hMin && h <= hMax);
+    if (hCheck && s >= sMin && s <= sMax && l >= lMin && l <= lMax) return name;
+  }
+  return null;
+}
+
+function detectColors() {
+  const video = document.getElementById('video');
+  const canvas = document.getElementById('canvas-process');
+  const W = 240, H = 180;
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(video, 0, 0, W, H);
+  const imageData = ctx.getImageData(0, 0, W, H);
+  const data = imageData.data;
+
+  // Count color pixels in center region (middle 70%)
+  const xMin = Math.floor(W * 0.15), xMax = Math.floor(W * 0.85);
+  const yMin = Math.floor(H * 0.15), yMax = Math.floor(H * 0.85);
+  const colorCounts = {};
+  const colorPixels = {};
+
+  for (let y = yMin; y < yMax; y++) {
+    for (let x = xMin; x < xMax; x++) {
+      const i = (y * W + x) * 4;
+      const color = classifyPixel(data[i], data[i+1], data[i+2]);
+      if (color) {
+        colorCounts[color] = (colorCounts[color] || 0) + 1;
+        if (!colorPixels[color]) colorPixels[color] = [];
+        colorPixels[color].push({ x, y });
+      }
+    }
+  }
+
+  // Filter: need at least 80 pixels of a color to count it (blob-like)
+  const MIN_PIXELS = 80;
+  const found = Object.entries(colorCounts)
+    .filter(([_, count]) => count >= MIN_PIXELS)
+    .sort((a, b) => b[1] - a[1])
+    .map(([name]) => name)
+    .slice(0, 3);
+
+  return found.length === 3 ? found.sort() : found;
+}
+
+function startDetection() {
+  detecting = true;
+  consensusBuffer = [];
+  consensusCount = 0;
+
+  function loop() {
+    if (!detecting) return;
+    const found = detectColors();
+    updateIndicators(found);
+
+    // Guidance text
+    const instruction = document.getElementById('scanner-instruction');
+    const scanFrame = document.getElementById('scan-frame');
+    if (found.length === 0) {
+      instruction.textContent = 'Hold your badge in view';
+      instruction.className = 'scanner-instruction';
+      scanFrame.classList.remove('detected');
+    } else if (found.length < 3) {
+      instruction.textContent = `Found ${found.length}/3 colors — hold steady`;
+      instruction.className = 'scanner-instruction guidance';
+      scanFrame.classList.remove('detected');
+    } else {
+      instruction.textContent = 'Reading colors...';
+      instruction.className = 'scanner-instruction guidance';
+      scanFrame.classList.add('detected');
+    }
+
+    // Consensus check
+    if (found.length === 3) {
+      const key = found.join(',');
+      if (consensusBuffer.length > 0 && consensusBuffer[consensusBuffer.length - 1] === key) {
+        consensusCount++;
+      } else {
+        consensusBuffer.push(key);
+        consensusCount = 1;
+      }
+      if (consensusCount >= CONSENSUS_THRESHOLD) {
+        detecting = false;
+        triggerResult(found);
+        return;
+      }
+    } else {
+      consensusCount = 0;
+    }
+
+    animFrameId = requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+function updateIndicators(found) {
+  for (let i = 0; i < 3; i++) {
+    const dot = document.getElementById(`dot-${i}`);
+    if (i < found.length) {
+      dot.classList.add('filled');
+      dot.style.background = COLORS[found[i]].hex;
+    } else {
+      dot.classList.remove('filled');
+      dot.style.background = 'transparent';
+    }
+  }
+}
+
+function resetDetection() {
+  detectedColors = [];
+  consensusBuffer = [];
+  consensusCount = 0;
+  updateIndicators([]);
+  const instruction = document.getElementById('scanner-instruction');
+  instruction.textContent = 'Hold your badge in view';
+  instruction.className = 'scanner-instruction';
+  document.getElementById('scan-frame').classList.remove('detected');
+}
+
+// =============================================
+// RESULT / REVEAL
+// =============================================
+function triggerResult(colors) {
+  detectedColors = colors;
+  // Haptic feedback
+  if (navigator.vibrate) navigator.vibrate(100);
+
+  // Record to analytics
+  recordTribe(colors);
+
+  // Show processing
+  const procDots = document.querySelectorAll('#processing-dots .processing-dot');
+  colors.forEach((c, i) => procDots[i].style.background = COLORS[c].hex);
+  showScreen('processing-screen');
+
+  // After delay, show reveal
+  setTimeout(() => showReveal(colors), 1200);
+}
+
+function showReveal(colors) {
+  const sorted = [...colors].sort();
+  const key = sorted.join(',');
+  const tribe = TRIBE_MAP[key];
+  if (!tribe) { resetToScanner(); return; }
+
+  const hexColors = sorted.map(c => COLORS[c].hex);
+
+  // Icon
+  const iconFn = TRIBE_ICONS[tribe.name];
+  if (iconFn) document.getElementById('tribe-icon').innerHTML = iconFn(hexColors);
+
+  // Name & identity
+  document.getElementById('tribe-name').textContent = tribe.name;
+  document.getElementById('tribe-name').style.color = hexColors[0];
+  document.getElementById('tribe-identity').textContent = tribe.identity;
+
+  // Color dots
+  const dotsEl = document.getElementById('tribe-colors');
+  dotsEl.innerHTML = sorted.map(c => `<div class="tribe-color-dot" style="background:${COLORS[c].hex}"></div>`).join('');
+
+  // Auto-reset bar
+  const bar = document.getElementById('auto-reset-bar');
+  bar.style.animation = 'none';
+  bar.offsetHeight; // force reflow
+  bar.style.animation = 'shrink-bar 8s linear forwards';
+
+  // Show screen first, then draw background (needs visible dimensions)
+  showScreen('reveal-screen');
+
+  // Background canvas gradient (draw after screen is visible)
+  requestAnimationFrame(() => {
+    const bgCanvas = document.getElementById('reveal-bg');
+    const rect = bgCanvas.parentElement.getBoundingClientRect();
+    bgCanvas.width = rect.width;
+    bgCanvas.height = rect.height;
+    const ctx = bgCanvas.getContext('2d');
+    const grad = ctx.createRadialGradient(rect.width*0.3, rect.height*0.3, 0, rect.width*0.5, rect.height*0.5, rect.width);
+    grad.addColorStop(0, hexColors[0]);
+    grad.addColorStop(0.5, hexColors[1]);
+    grad.addColorStop(1, hexColors[2]);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, rect.width, rect.height);
+  });
+
+  // Auto-reset after 8 seconds
+  clearTimeout(autoResetTimer);
+  autoResetTimer = setTimeout(resetToScanner, 8000);
+}
+
+function resetToScanner() {
+  clearTimeout(autoResetTimer);
+  stopCamera();
+  showScreen('start-screen');
+}
+
+// =============================================
+// MANUAL MODE
+// =============================================
+let manualSelected = [];
+
+function initManualMode() {
+  manualSelected = [];
+  document.querySelectorAll('.color-option').forEach(el => el.classList.remove('selected'));
+  updateManualBtn();
+}
+
+function toggleManualColor(name) {
+  dbg('toggleManualColor: ' + name);
+  var idx = manualSelected.indexOf(name);
+  if (idx >= 0) {
+    manualSelected.splice(idx, 1);
+  } else if (manualSelected.length < 3) {
+    manualSelected.push(name);
+  }
+  dbg('manualSelected: [' + manualSelected.join(', ') + '] length=' + manualSelected.length);
+  document.querySelectorAll('.color-option').forEach(function(el) {
+    el.classList.toggle('selected', manualSelected.includes(el.dataset.color));
+  });
+  updateManualBtn();
+}
+
+function updateManualBtn() {
+  const btn = document.getElementById('btn-manual-reveal');
+  btn.classList.toggle('active', manualSelected.length === 3);
+  btn.textContent = manualSelected.length === 3 ? 'Reveal My Tribe' : `Select ${3 - manualSelected.length} more`;
+}
+
+function handleManualReveal() {
+  dbg('handleManualReveal called, length=' + manualSelected.length);
+  if (manualSelected.length !== 3) { dbg('Not 3 colors, returning'); return; }
+  const sorted = [...manualSelected].sort();
+  recordTribe([...sorted]);
+  const procDots = document.querySelectorAll('#processing-dots .processing-dot');
+  sorted.forEach((c, i) => procDots[i].style.background = COLORS[c].hex);
+  showScreen('processing-screen');
+  if (navigator.vibrate) navigator.vibrate(100);
+  setTimeout(() => showReveal(sorted), 1200);
+}
+
+// =============================================
+// ANALYTICS
+// =============================================
+function getAnalytics() {
+  try {
+    return JSON.parse(localStorage.getItem('tribe-analytics') || '{}');
+  } catch (e) { return {}; }
+}
+
+function recordTribe(colors) {
+  try {
+    var sorted = [...colors].sort();
+    var key = sorted.join(',');
+    var tribe = TRIBE_MAP[key];
+    if (!tribe) return;
+    var data = getAnalytics();
+    data[tribe.name] = (data[tribe.name] || 0) + 1;
+    localStorage.setItem('tribe-analytics', JSON.stringify(data));
+  } catch (e) {
+    dbg('recordTribe skipped (storage unavailable)');
+  }
+}
+
+function showAdmin() {
+  const data = getAnalytics();
+  const tribes = Object.values(TRIBE_MAP);
+  const total = tribes.reduce((sum, t) => sum + (data[t.name] || 0), 0);
+  const maxCount = Math.max(1, ...tribes.map(t => data[t.name] || 0));
+
+  const table = document.getElementById('admin-table');
+  table.innerHTML = `
+    <thead><tr><th>Tribe</th><th>Bar</th><th style="text-align:right">Count</th></tr></thead>
+    <tbody>
+      ${tribes.map(t => {
+        const count = data[t.name] || 0;
+        const pct = maxCount > 0 ? (count / maxCount * 100) : 0;
+        const barColor = t.colors.map(c => COLORS[c].hex)[0];
+        return `<tr>
+          <td>${t.name}</td>
+          <td><div class="admin-bar"><div class="admin-bar-fill" style="width:${pct}%;background:${barColor}"></div></div></td>
+          <td class="count-cell">${count}</td>
+        </tr>`;
+      }).join('')}
+    </tbody>
+  `;
+  document.getElementById('admin-total').textContent = `Total scans: ${total}`;
+  showScreen('admin-screen');
+}
+
+// =============================================
+// EVENT LISTENERS
+// =============================================
+document.getElementById('btn-start').addEventListener('click', startCamera);
+
+document.getElementById('btn-manual').addEventListener('click', () => {
+  stopCamera();
+  initManualMode();
+  showScreen('manual-screen');
+});
+
+// Manual reveal is handled by onclick="handleManualReveal()" in HTML
+
+document.getElementById('btn-manual-back').addEventListener('click', () => {
+  startCamera();
+});
+
+document.getElementById('btn-reset').addEventListener('click', resetToScanner);
+
+document.getElementById('btn-error-manual').addEventListener('click', () => {
+  initManualMode();
+  showScreen('manual-screen');
+});
+
+document.getElementById('btn-admin-close').addEventListener('click', () => {
+  showScreen('start-screen');
+});
+
+document.getElementById('btn-admin-reset').addEventListener('click', () => {
+  if (confirm('Reset all tribe counts to zero?')) {
+    localStorage.removeItem('tribe-analytics');
+    showAdmin();
+  }
+});
+
+// =============================================
+// INIT
+// =============================================
+(function init() {
+  dbg('Init running...');
+  // Check for admin mode
+  if (new URLSearchParams(window.location.search).has('admin')) {
+    showAdmin();
+    return;
+  }
+  showScreen('start-screen');
+  dbg('Script fully loaded. handleManualReveal=' + typeof handleManualReveal + ', toggleManualColor=' + typeof toggleManualColor);
+})();
+</script>
+</body>
+</html>
